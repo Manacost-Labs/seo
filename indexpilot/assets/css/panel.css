@@ -510,9 +510,399 @@
    Экраны плагина (body.indexpilot-screen) и общие элементы админки.
    ========================================================================== */
 
+/* Верхняя навигация плагина (разделы и вкладки текущей группы) */
+.indexpilot-top-nav {
+	margin-bottom: 0;
+}
+
+.indexpilot-top-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	box-sizing: border-box;
+	padding: 8px 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+}
+
+.indexpilot-brand {
+	flex: 0 0 auto;
+	padding-right: 14px;
+	border-right: 1px solid #dcdcde;
+	color: #1d2327;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.indexpilot-section-nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+
+.indexpilot-section-link {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 32px;
+	padding: 4px 12px;
+	border-radius: 4px;
+	color: #1d2327;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.4;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.indexpilot-section-link:hover {
+	background: #f0f6fc;
+	color: #135e96;
+}
+
+.indexpilot-section-link:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.indexpilot-section-link.is-active {
+	background: #2271b1;
+	color: #fff;
+	font-weight: 600;
+}
+
+.indexpilot-section-link.is-active:hover {
+	background: #135e96;
+	color: #fff;
+}
+
 /* Вкладки группы экранов (Контент, Переходы, Техника) */
 .indexpilot-group-tabs {
 	margin-bottom: 0;
+}
+
+.indexpilot-top-nav .indexpilot-group-tabs {
+	margin: 8px 0 0;
+}
+
+/* ---------- Экран «Обзор»: задачи и справочник разделов ---------- */
+
+.indexpilot-overview {
+	max-width: 1280px;
+}
+
+.indexpilot-overview-subtitle {
+	margin: 4px 0 18px;
+	color: #50575e;
+	font-size: 14px;
+}
+
+.indexpilot-overview-section {
+	margin: 22px 0 0;
+}
+
+.indexpilot-overview-section > h2,
+.indexpilot-directory-head > h2 {
+	margin: 0 0 8px;
+	color: #1d2327;
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.indexpilot-overview-lead {
+	margin: 0 0 12px;
+	color: #50575e;
+}
+
+.indexpilot-all-clear {
+	padding: 14px 16px;
+	border: 1px solid #b8e6bf;
+	border-left: 4px solid #008a20;
+	border-radius: 6px;
+	background: #edfaef;
+	color: #1d2327;
+}
+
+.indexpilot-task-list {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.indexpilot-task-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 16px;
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px solid #dcdcde;
+	border-left: 4px solid #8c8f94;
+	border-radius: 6px;
+	background: #fff;
+}
+
+.indexpilot-task-card[data-priority="setup"] {
+	border-left-color: #2271b1;
+}
+
+.indexpilot-task-card[data-priority="high"] {
+	border-left-color: #d63638;
+}
+
+.indexpilot-task-card[data-priority="medium"] {
+	border-left-color: #dba617;
+}
+
+.indexpilot-task-main {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.indexpilot-task-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin-bottom: 4px;
+}
+
+.indexpilot-task-title {
+	color: #1d2327;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.indexpilot-task-title a {
+	color: #1d2327;
+	text-decoration: none;
+}
+
+.indexpilot-task-title a:hover {
+	color: #2271b1;
+	text-decoration: underline;
+}
+
+.indexpilot-task-title a:focus-visible {
+	border-radius: 2px;
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.indexpilot-task-hint {
+	margin: 0;
+}
+
+.indexpilot-task-action {
+	flex: 0 0 auto;
+}
+
+.indexpilot-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 12px;
+	background: #f0f0f1;
+	color: #3c434a;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.indexpilot-badge--setup {
+	background: #e5f2ff;
+	color: #0a4b78;
+}
+
+.indexpilot-badge--high {
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.indexpilot-badge--medium {
+	background: #fcf9e8;
+	color: #614200;
+}
+
+.indexpilot-directory-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	margin-bottom: 12px;
+}
+
+.indexpilot-directory-head > h2 {
+	margin: 0;
+}
+
+.indexpilot-directory-search {
+	display: flex;
+	flex: 1 1 320px;
+	align-items: center;
+	gap: 8px;
+	max-width: 440px;
+	min-width: 0;
+}
+
+.indexpilot-directory-search input[type="search"] {
+	flex: 1 1 auto;
+	width: 100%;
+	min-width: 0;
+	min-height: 36px;
+}
+
+.no-js .indexpilot-directory-search {
+	display: none;
+}
+
+.indexpilot-filter-clear[hidden],
+.indexpilot-directory-empty[hidden],
+.indexpilot-directory-group[hidden],
+.indexpilot-nav-card[hidden] {
+	display: none;
+}
+
+.indexpilot-directory-status {
+	margin: 0 0 12px;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.indexpilot-directory-status:empty {
+	display: none;
+}
+
+.indexpilot-directory-group {
+	margin: 0 0 24px;
+}
+
+.indexpilot-directory-group-head {
+	margin: 0 0 10px;
+}
+
+.indexpilot-directory-group-head h3 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 2px;
+	color: #1d2327;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.indexpilot-group-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 20px;
+	padding: 0 6px;
+	border-radius: 10px;
+	background: #e2e4e7;
+	color: #3c434a;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.indexpilot-directory-group-desc {
+	margin: 0;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.indexpilot-card-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+	gap: 12px;
+}
+
+.indexpilot-nav-card {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	box-sizing: border-box;
+	min-height: 88px;
+	padding: 14px 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+	color: #1d2327;
+	text-decoration: none;
+	transition: border-color 0.12s, box-shadow 0.12s, background-color 0.12s;
+}
+
+.indexpilot-nav-card:hover {
+	border-color: #2271b1;
+	background: #f6f9fc;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	color: #1d2327;
+}
+
+.indexpilot-nav-card:focus-visible {
+	border-color: #2271b1;
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.indexpilot-nav-card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.indexpilot-nav-card-title {
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.indexpilot-nav-card:hover .indexpilot-nav-card-title,
+.indexpilot-nav-card:focus-visible .indexpilot-nav-card-title {
+	color: #135e96;
+}
+
+.indexpilot-nav-card-arrow {
+	flex: 0 0 auto;
+	color: #646970;
+	font-size: 14px;
+	transition: transform 0.12s, color 0.12s;
+}
+
+.indexpilot-nav-card:hover .indexpilot-nav-card-arrow,
+.indexpilot-nav-card:focus-visible .indexpilot-nav-card-arrow {
+	color: #2271b1;
+	transform: translateX(2px);
+}
+
+.indexpilot-nav-card-desc {
+	color: #50575e;
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.indexpilot-nav-card,
+	.indexpilot-nav-card-arrow {
+		transition: none;
+	}
+
+	.indexpilot-nav-card:hover .indexpilot-nav-card-arrow,
+	.indexpilot-nav-card:focus-visible .indexpilot-nav-card-arrow {
+		transform: none;
+	}
 }
 
 /* Широкая таблица прокручивается сама, страница остаётся на месте (обёртку ставит admin.js). */
@@ -839,6 +1229,45 @@
 
 	.indexpilot-panel .indexpilot-tab {
 		padding: 8px 10px;
+	}
+
+	/* Верхняя панель разделов — одной строкой с горизонтальной прокруткой на телефоне. */
+	.indexpilot-top-bar {
+		padding: 6px 8px;
+		gap: 6px 10px;
+	}
+
+	.indexpilot-brand {
+		display: none;
+	}
+
+	.indexpilot-section-nav {
+		flex-wrap: nowrap;
+		width: 100%;
+		padding-bottom: 2px;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.indexpilot-section-link {
+		flex: 0 0 auto;
+		min-height: 36px;
+		padding: 6px 12px;
+	}
+
+	.indexpilot-task-card {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.indexpilot-task-action .button {
+		width: 100%;
+		text-align: center;
+	}
+
+	.indexpilot-directory-search {
+		flex-basis: 100%;
+		max-width: none;
 	}
 
 	/* Вкладки группы экранов — одной строкой с прокруткой вбок, а не столбиком на пол-экрана. */
