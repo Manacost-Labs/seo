@@ -98,4 +98,69 @@ final class MenuTest extends TestCase {
 
 		self::assertSame( 'indexpilot-new', $menu['items'][6][2] );
 	}
+
+	public function test_navigation_shows_top_sections_on_overview_settings_and_import(): void {
+		$menu = Menu::arrange( $this->items(), static fn( string $cap ): bool => true );
+
+		foreach ( array(
+			'indexpilot-overview' => 'Обзор',
+			'indexpilot'          => 'Настройки',
+			'indexpilot-import'   => 'Импорт',
+		) as $slug => $expected_active ) {
+			$nav = Menu::navigation( $menu, $slug );
+
+			self::assertSame(
+				array( 'Обзор', 'Контент', 'Переходы', 'Техника', 'Настройки', 'Импорт' ),
+				array_column( $nav['sections'], 'title' )
+			);
+			self::assertSame( array(), $nav['subtabs'] );
+
+			$active = array_values( array_filter( $nav['sections'], static fn( array $s ): bool => $s['active'] ) );
+			self::assertCount( 1, $active );
+			self::assertSame( $expected_active, $active[0]['title'] );
+			self::assertTrue( $active[0]['current'] );
+		}
+	}
+
+	public function test_navigation_highlights_group_and_subtab_for_nested_screen(): void {
+		$menu = Menu::arrange( $this->items(), static fn( string $cap ): bool => true );
+		$nav  = Menu::navigation( $menu, 'indexpilot-audit' );
+
+		$active_sections = array_values( array_filter( $nav['sections'], static fn( array $s ): bool => $s['active'] ) );
+		self::assertCount( 1, $active_sections );
+		self::assertSame( 'Контент', $active_sections[0]['title'] );
+		self::assertFalse( $active_sections[0]['current'] );
+
+		self::assertSame(
+			array( 'Массовый редактор', 'Аудит', 'Ссылки' ),
+			array_column( $nav['subtabs'], 'title' )
+		);
+
+		$active_tabs = array_values( array_filter( $nav['subtabs'], static fn( array $t ): bool => $t['active'] ) );
+		self::assertCount( 1, $active_tabs );
+		self::assertSame( 'indexpilot-audit', $active_tabs[0]['slug'] );
+	}
+
+	public function test_navigation_omits_subtabs_when_editor_has_single_screen_in_group(): void {
+		$menu = Menu::arrange( $this->items(), static fn( string $cap ): bool => 'edit_others_posts' === $cap );
+		$nav  = Menu::navigation( $menu, 'indexpilot-bulk' );
+
+		self::assertSame(
+			array( 'Обзор', 'Контент', 'Переходы', 'Техника' ),
+			array_column( $nav['sections'], 'title' )
+		);
+		self::assertSame( array(), $nav['subtabs'] );
+
+		$active = array_values( array_filter( $nav['sections'], static fn( array $s ): bool => $s['active'] ) );
+		self::assertCount( 1, $active );
+		self::assertSame( 'Контент', $active[0]['title'] );
+		self::assertTrue( $active[0]['current'] );
+	}
+
+	public function test_navigation_is_empty_for_non_plugin_pages(): void {
+		$menu = Menu::arrange( $this->items(), static fn( string $cap ): bool => true );
+
+		self::assertSame( array( 'sections' => array(), 'subtabs' => array() ), Menu::navigation( $menu, '' ) );
+		self::assertSame( array( 'sections' => array(), 'subtabs' => array() ), Menu::navigation( $menu, 'options-general' ) );
+	}
 }

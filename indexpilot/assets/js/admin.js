@@ -1,9 +1,41 @@
-/* Общее для экранов IndexPilot: прокрутка широких таблиц и подсказки «?», которые не выходят за край экрана. */
+/* Общее для экранов IndexPilot: прокрутка широких таблиц, подсказки «?», верхняя навигация и быстрый фильтр обзора. */
 ( function () {
 	'use strict';
 
 	var GAP = 12;
 	var TIP_WIDTH = 340;
+
+	function normalizeQuery( text ) {
+		return String( text || '' ).toLowerCase().replace( /ё/g, 'е' ).trim();
+	}
+
+	function matchesDirectoryCard( query, haystack ) {
+		var normalized = normalizeQuery( query );
+		var source;
+		var tokens;
+
+		if ( ! normalized ) {
+			return true;
+		}
+
+		source = normalizeQuery( haystack );
+		tokens = normalized.split( /\s+/ );
+
+		return tokens.every( function ( token ) {
+			return source.indexOf( token ) !== -1;
+		} );
+	}
+
+	if ( typeof module === 'object' && module.exports ) {
+		module.exports = {
+			normalizeQuery: normalizeQuery,
+			matchesDirectoryCard: matchesDirectoryCard,
+		};
+	}
+
+	if ( typeof document === 'undefined' ) {
+		return;
+	}
 
 	/* Широкая таблица прокручивается сама по себе, а не вместе со всей страницей. */
 	function wrapTables( scope ) {
@@ -25,6 +57,100 @@
 			parent.insertBefore( wrapper, table );
 			wrapper.appendChild( table );
 		} );
+	}
+
+	/* На телефоне полоса навигации прокручивается вбок: активный пункт должен быть виден сразу. */
+	function scrollActiveIntoView( selector, activeSelector ) {
+		Array.prototype.forEach.call( document.querySelectorAll( selector ), function ( row ) {
+			var active = row.querySelector( activeSelector );
+
+			if ( active && row.scrollWidth > row.clientWidth ) {
+				row.scrollLeft = Math.max( 0, active.offsetLeft - row.offsetLeft - 16 );
+			}
+		} );
+	}
+
+	/* Быстрый фильтр карточек разделов на экране «Обзор». */
+	function initDirectoryFilter( directory ) {
+		var input = directory.querySelector( '[data-indexpilot-nav-filter]' );
+		var clearBtn = directory.querySelector( '[data-indexpilot-nav-clear]' );
+		var resetBtn = directory.querySelector( '[data-indexpilot-nav-reset]' );
+		var status = directory.querySelector( '[data-indexpilot-nav-status]' );
+		var empty = directory.querySelector( '[data-indexpilot-nav-empty]' );
+		var groups = Array.prototype.slice.call( directory.querySelectorAll( '[data-indexpilot-group]' ) );
+
+		if ( ! input || ! groups.length ) {
+			return;
+		}
+
+		function applyFilter() {
+			var raw = input.value;
+			var normalized = normalizeQuery( raw );
+			var totalVisible = 0;
+
+			groups.forEach( function ( group ) {
+				var cards = Array.prototype.slice.call( group.querySelectorAll( '[data-indexpilot-card]' ) );
+				var countNode = group.querySelector( '[data-indexpilot-group-count]' );
+				var visibleInGroup = 0;
+
+				cards.forEach( function ( card ) {
+					var haystack = card.getAttribute( 'data-search' ) || card.textContent || '';
+					var matched = matchesDirectoryCard( normalized, haystack );
+
+					card.hidden = ! matched;
+					if ( matched ) {
+						visibleInGroup += 1;
+					}
+				} );
+
+				if ( countNode ) {
+					countNode.textContent = String( visibleInGroup );
+				}
+
+				group.hidden = 0 === visibleInGroup;
+				totalVisible += visibleInGroup;
+			} );
+
+			if ( clearBtn ) {
+				clearBtn.hidden = '' === normalized;
+			}
+
+			if ( empty ) {
+				empty.hidden = totalVisible > 0;
+			}
+
+			if ( status ) {
+				if ( '' === normalized ) {
+					status.textContent = '';
+				} else if ( 0 === totalVisible ) {
+					status.textContent = 'Подходящих разделов не найдено.';
+				} else {
+					status.textContent = 'Найдено разделов: ' + String( totalVisible );
+				}
+			}
+		}
+
+		function clearFilter() {
+			input.value = '';
+			applyFilter();
+			input.focus();
+		}
+
+		input.addEventListener( 'input', applyFilter );
+		input.addEventListener( 'keydown', function ( event ) {
+			if ( 'Escape' === event.key && '' !== input.value ) {
+				event.preventDefault();
+				clearFilter();
+			}
+		} );
+
+		if ( clearBtn ) {
+			clearBtn.addEventListener( 'click', clearFilter );
+		}
+
+		if ( resetBtn ) {
+			resetBtn.addEventListener( 'click', clearFilter );
+		}
 	}
 
 	/* Подсказка сдвигается так, чтобы целиком помещаться в окне; у нижнего края открывается вверх. */
@@ -92,15 +218,10 @@
 
 	if ( document.body && document.body.classList.contains( 'indexpilot-screen' ) ) {
 		wrapTables( document.getElementById( 'wpbody-content' ) || document.body );
+		scrollActiveIntoView( '.indexpilot-top-nav .indexpilot-section-nav', '.is-active' );
+		scrollActiveIntoView( '.indexpilot-group-tabs .nav-tab-wrapper', '.nav-tab-active' );
 
-		// На телефоне вкладки группы прокручиваются вбок: открытая вкладка должна быть видна сразу.
-		Array.prototype.forEach.call( document.querySelectorAll( '.indexpilot-group-tabs .nav-tab-wrapper' ), function ( row ) {
-			var active = row.querySelector( '.nav-tab-active' );
-
-			if ( active && row.scrollWidth > row.clientWidth ) {
-				row.scrollLeft = Math.max( 0, active.offsetLeft - row.offsetLeft - 16 );
-			}
-		} );
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-indexpilot-directory]' ), initDirectoryFilter );
 	}
 
 	var panel = document.getElementById( 'indexpilot-panel' );

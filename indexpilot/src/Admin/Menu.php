@@ -137,6 +137,53 @@ final class Menu {
 	}
 
 	/**
+	 * Строит данные верхней навигации для текущего экрана плагина:
+	 * главные разделы и (если экран принадлежит многостраничной группе) вкладки этой группы.
+	 *
+	 * @param array{items: list<array<int, mixed>>, active: array<string, string>, tabs: array<string, list<array{slug: string, title: string}>>} $menu Результат Menu::arrange().
+	 * @param string                                                                                                                               $page Параметр page из адреса.
+	 * @return array{sections: list<array{slug: string, title: string, active: bool, current: bool}>, subtabs: list<array{slug: string, title: string, active: bool}>}
+	 */
+	public static function navigation( array $menu, string $page ): array {
+		if ( ! self::is_plugin_page( $page ) || array() === $menu['items'] ) {
+			return array(
+				'sections' => array(),
+				'subtabs'  => array(),
+			);
+		}
+
+		$active_section = $menu['active'][ $page ] ?? $page;
+		$sections       = array();
+
+		foreach ( $menu['items'] as $item ) {
+			$slug       = (string) $item[2];
+			$sections[] = array(
+				'slug'    => $slug,
+				'title'   => (string) $item[0],
+				'active'  => $slug === $active_section,
+				'current' => $slug === $page,
+			);
+		}
+
+		$subtabs = array();
+
+		if ( isset( $menu['tabs'][ $page ] ) ) {
+			foreach ( $menu['tabs'][ $page ] as $tab ) {
+				$subtabs[] = array(
+					'slug'   => $tab['slug'],
+					'title'  => $tab['title'],
+					'active' => $tab['slug'] === $page,
+				);
+			}
+		}
+
+		return array(
+			'sections' => $sections,
+			'subtabs'  => $subtabs,
+		);
+	}
+
+	/**
 	 * Подключает перестройку меню. Она идёт на хуке admin_head, а не admin_menu: к этому моменту WordPress
 	 * уже проверил по полному меню право на открытую страницу. Если убрать пункт раньше, страница перестанет открываться.
 	 */
@@ -228,27 +275,68 @@ final class Menu {
 	}
 
 	/**
-	 * Печатает вкладки группы над содержимым экрана.
+	 * Печатает верхнюю панель разделов плагина и вкладки текущей группы над содержимым экрана.
 	 */
 	public function tabs(): void {
 		$page = $this->page();
 
-		if ( null === $this->menu || ! isset( $this->menu['tabs'][ $page ] ) ) {
+		if ( null === $this->menu || ! self::is_plugin_page( $page ) ) {
 			return;
 		}
 
-		echo '<div class="wrap indexpilot-group-tabs"><nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Экраны раздела', 'indexpilot' ) . '">';
+		$nav = self::navigation( $this->menu, $page );
 
-		foreach ( $this->menu['tabs'][ $page ] as $tab ) {
-			printf(
-				'<a class="nav-tab%s" href="%s">%s</a>',
-				$tab['slug'] === $page ? ' nav-tab-active' : '',
-				esc_url( admin_url( 'admin.php?page=' . $tab['slug'] ) ),
-				esc_html( $tab['title'] )
-			);
+		if ( array() === $nav['sections'] ) {
+			return;
+		}
+
+		echo '<div class="wrap indexpilot-top-nav" data-indexpilot-nav>';
+		echo '<div class="indexpilot-top-bar">';
+		echo '<span class="indexpilot-brand">IndexPilot</span>';
+		echo '<nav class="indexpilot-section-nav" aria-label="' . esc_attr__( 'Разделы IndexPilot', 'indexpilot' ) . '">';
+
+		foreach ( $nav['sections'] as $section ) {
+			if ( $section['active'] ) {
+				printf(
+					'<a href="%1$s" class="indexpilot-section-link is-active" aria-current="%2$s">%3$s</a>',
+					esc_url( admin_url( 'admin.php?page=' . $section['slug'] ) ),
+					esc_attr( $section['current'] ? 'page' : 'true' ),
+					esc_html( $section['title'] )
+				);
+			} else {
+				printf(
+					'<a href="%1$s" class="indexpilot-section-link">%2$s</a>',
+					esc_url( admin_url( 'admin.php?page=' . $section['slug'] ) ),
+					esc_html( $section['title'] )
+				);
+			}
 		}
 
 		echo '</nav></div>';
+
+		if ( array() !== $nav['subtabs'] ) {
+			echo '<div class="indexpilot-group-tabs"><nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Экраны раздела', 'indexpilot' ) . '">';
+
+			foreach ( $nav['subtabs'] as $tab ) {
+				if ( $tab['active'] ) {
+					printf(
+						'<a href="%1$s" class="nav-tab nav-tab-active" aria-current="page">%2$s</a>',
+						esc_url( admin_url( 'admin.php?page=' . $tab['slug'] ) ),
+						esc_html( $tab['title'] )
+					);
+				} else {
+					printf(
+						'<a href="%1$s" class="nav-tab">%2$s</a>',
+						esc_url( admin_url( 'admin.php?page=' . $tab['slug'] ) ),
+						esc_html( $tab['title'] )
+					);
+				}
+			}
+
+			echo '</nav></div>';
+		}
+
+		echo '</div>';
 	}
 
 	/**
